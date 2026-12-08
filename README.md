@@ -6,6 +6,14 @@
 
 **Case Study:** Selat Bestari Logistics Sdn Bhd
 
+## One-minute demonstration
+
+![One-minute synthetic workflow replay, from customer inquiry through review, delivery and manual handover](docs/demo/walkthrough.gif)
+
+[Play the captioned MP4 with playback controls](https://github.com/elienigma/freight-hold-assistant/raw/refs/heads/main/docs/demo/walkthrough.mp4)
+
+This replay displays output from a synthetic run of the intake, investigation, approval, reminder, delivery and staff chatbot services. The recording uses a scripted reviewer action and local message captures. The overdue ticket was aged three hours. The final inquiry comes from an unlinked sender.
+
 ## 1. Project Overview
 
 Freight Hold Assistant is an AI-assisted logistics
@@ -298,11 +306,17 @@ It is not a certification of PDPA compliance.
 - [Improvement Plan](docs/improvement-plan.md)
 - [Agent Instructions](prompts/agent-instructions.md)
 
-## 15. Demonstration
+## Time saved and next steps
 
-Demonstration video link to be added before submission.
+The recorded prototype workflow took 7 minutes 22 seconds from draft to delivery, including review and demonstration pauses. Against an assumed 15-minute manual investigation, that interval is 7 minutes 38 seconds shorter (51%). Intake and draft preparation fall outside the recorded interval. A matched end-to-end timing study is still needed. [Timing and cost assumptions](docs/cost-and-performance.md)
 
-## 16. License
+Operations staff should record the event time, evidence reference and responsible party when a hold changes. Start with permit holds and audit a sample before automating attribution. This would let reviewers distinguish time spent waiting for approval from time spent waiting for documentation. [Improvement plan](docs/improvement-plan.md)
+
+## AI assistance
+
+OpenAI Codex assisted with final packaging, synthetic workflow verification, citation metadata, documentation and video generation. The prototype itself uses local retrieval and deterministic reply generation.
+
+## 15. License
 
 This project is distributed under the MIT License.
 

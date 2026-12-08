@@ -10,7 +10,10 @@ class DemoRetrievalEngine:
             "status": "found",
             "results": [
                 {
-                    "citation": "DEMO-SOP-01 v1, Section 1",
+                    "citation": "DEMO-SOP-01 v1, Section 1, page 1",
+                    "doc_code": "DEMO-SOP-01",
+                    "version": "1",
+                    "page": 1,
                     "text": (
                         "When customs clearance or permit approval "
                         "is outstanding, report only verified status. "

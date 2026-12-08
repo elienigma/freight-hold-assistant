@@ -61,3 +61,7 @@ and demonstration results, not a complete raw log.
 The results do not establish comprehensive
 security, production scalability or regulatory
 compliance.
+
+## Submission replay
+
+The synthetic run exercised the Telegram update handler, ticket storage, reminder worker, approval, delivery and role-scoped chatbot. Delivery before approval returned `not_approved`. The SMTP and Telegram transports were captured locally. Eight threads replayed an already stored update 64 times in 0.215 seconds. Every call returned the original ticket ID. This checks duplicate intake for an existing ticket only.
