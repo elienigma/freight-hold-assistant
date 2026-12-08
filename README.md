@@ -8,11 +8,11 @@
 
 ## One-minute demonstration
 
-![One-minute synthetic workflow replay, from customer inquiry through review, delivery and manual handover](docs/demo/walkthrough.gif)
+![Recorded browser demonstration of a synthetic shipment inquiry, staff review, approval and delivery](docs/demo/walkthrough.gif)
 
-[Play the captioned MP4 with playback controls](https://github.com/elienigma/freight-hold-assistant/raw/refs/heads/main/docs/demo/walkthrough.mp4)
+[Play the one-minute MP4](https://github.com/elienigma/freight-hold-assistant/raw/refs/heads/main/docs/demo/walkthrough.mp4) ? [Open the screenshot evidence and verification notes](docs/demo/evidence.md)
 
-This replay displays output from a synthetic run of the intake, investigation, approval, reminder, delivery and staff chatbot services. The recording uses a scripted reviewer action and local message captures. The overdue ticket was aged three hours. The final inquiry comes from an unlinked sender.
+Follow ticket #1 from a customer question to an approved reply. The recording shows the running staff dashboard, ticket editor, chatbot and approved source viewer. A local test console stands in for Telegram and the reviewer mailbox. Ticket #2 shows what an unlinked sender can learn about the same shipment.
 
 ## 1. Project Overview
 
