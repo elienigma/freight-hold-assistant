@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+
+    <title>Ticket #{{ ticket.id }} | FHA</title>
+
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+
+<header>
+
+    <div>
+        <div class="brand">FHA / LOGISTICS</div>
+        <strong>Ticket Management</strong>
+    </div>
+
+    <div class="account">
+
+        <span>{{ user.username }}</span>
+
+        <span class="role">{{ user.role }}</span>
+
+        <a href="/dashboard">Dashboard</a>
+
+        <form method="post" action="/logout">
+
+            <input type="hidden"
+                   name="csrf"
+                   value="{{ csrf }}">
+
+            <button class="secondary">
+                Sign out
+            </button>
+
+        </form>
+
+    </div>
+
+</header>
+
+<main>
+
+    <div class="page-heading">
+
+        <div>
+            <p class="breadcrumb">
+                <a href="/dashboard">Dashboard</a>
+                / Ticket #{{ ticket.id }}
+            </p>
+
+            <h1>Ticket #{{ ticket.id }}</h1>
+
+            <p class="muted">
+                Customer inquiry and evidence review
+            </p>
+        </div>
+
+        <span class="status status-{{ ticket.status }}">
+            {{ ticket.status | replace("_", " ") | title }}
+        </span>
+
+    </div>
+
+    <section class="panel">
+
+        <h2>Customer inquiry</h2>
+
+        <div class="inquiry-text">
+            {{ ticket.question }}
+        </div>
+
+        <div class="metadata">
+
+            <div>
+                <span class="muted">Created (UTC)</span>
+                <strong>{{ ticket.created_at }}</strong>
+            </div>
+
+            <div>
+                <span class="muted">Shipment reference</span>
+                <strong>
+                    {{ ticket.job_id or "Not established" }}
+                </strong>
+            </div>
+
+        </div>
+
+    </section>
+
+    <section class="panel">
+
+        <div class="section-heading">
+
+            <h2>Supporting evidence</h2>
+
+            <span class="role">
+                {{ evidence | length }} sources
+            </span>
+
+        </div>
+
+        {% for item in evidence %}
+
+        <div class="evidence-item">
+
+            <strong>
+                {{ item.citation | default("Evidence") }}
+            </strong>
+
+            <p>{{ item.text | default("") }}</p>
+
+        </div>
+
+        {% else %}
+
+        <div class="notice notice-warning">
+            No supporting evidence available.
+            Manual investigation is required.
+        </div>
+
+        {% endfor %}
+
+    </section>
+
+    <section class="panel">
+
+        <h2>Customer reply</h2>
+
+        {% if ticket.status == "pending_review"
+              and ticket.draft and evidence %}
+
+        <div class="notice notice-warning">
+            Human review required. Verify all facts,
+            citations and customer information
+            before approving this reply.
+        </div>
+
+        <form method="post"
+              action="/tickets/{{ ticket.id }}/approve">
+
+            <input type="hidden"
+                   name="csrf"
+                   value="{{ csrf }}">
+
+            <label for="draft">Editable reply draft</label>
+
+            <textarea id="draft"
+                      name="draft"
+                      rows="10"
+                      maxlength="4000"
+                      required>{{ ticket.draft }}</textarea>
+
+            <p class="muted">
+                Maximum 4,000 characters.
+                Do not include unnecessary personal data
+                or unsupported promises.
+            </p>
+
+            <button type="submit">
+                Approve reply
+            </button>
+
+        </form>
+
+        {% elif ticket.draft %}
+
+        <p class="reply-text">{{ ticket.draft }}</p>
+
+        {% if ticket.status == "approved" %}
+
+        <div class="notice notice-success">
+            Reply approved. Awaiting delivery.
+        </div>
+
+        {% elif ticket.status == "sent" %}
+
+        <div class="notice notice-success">
+            Reply successfully delivered.
+        </div>
+
+        {% elif ticket.status == "send_failed" %}
+
+        <div class="notice notice-warning">
+            Delivery failed. Staff investigation required.
+        </div>
+
+        {% endif %}
+
+        {% else %}
+
+        <div class="notice notice-warning">
+            No draft generated.
+            Manual investigation required.
+        </div>
+
+        {% endif %}
+
+        {% if ticket.status in
+              ["pending_review", "manual_review"] %}
+
+        <form method="post"
+              action="/tickets/{{ ticket.id }}/reject"
+              class="reject-form">
+
+            <input type="hidden"
+                   name="csrf"
+                   value="{{ csrf }}">
+
+            <button class="danger" type="submit">
+                Reject ticket
+            </button>
+
+        </form>
+
+        {% endif %}
+
+    </section>
+
+    {% if ticket.approved_at or ticket.sent_at %}
+
+    <section class="panel">
+
+        <h2>Processing history</h2>
+
+        {% if ticket.approved_at %}
+
+        <p>
+            Approved at (UTC):
+            {{ ticket.approved_at }}
+        </p>
+
+        {% endif %}
+
+        {% if ticket.sent_at %}
+
+        <p>
+            Delivered at (UTC):
+            {{ ticket.sent_at }}
+        </p>
+
+        {% endif %}
+
+    </section>
+
+    {% endif %}
+
+    <a href="/dashboard">
+        &larr; Return to dashboard
+    </a>
+
+    <p class="muted footer">
+        Local processing |
+        Role-based access |
+        Human approval required
+    </p>
+
+</main>
+
+</body>
+</html>

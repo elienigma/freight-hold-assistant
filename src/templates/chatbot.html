@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+
+    <title>Freight Hold Assistant | Staff AI</title>
+
+    <link rel="stylesheet" href="/static/style.css">
+
+</head>
+
+<body>
+
+<header>
+
+    <div>
+        <div class="brand">FHA / LOGISTICS</div>
+        <strong>Staff AI Assistant</strong>
+    </div>
+
+    <div class="account">
+
+        <span>{{ user.username }}</span>
+
+        <span class="role">
+            {{ user.role | capitalize }}
+        </span>
+
+        <a href="/dashboard">Dashboard</a>
+
+        <form action="/logout" method="post">
+
+            <input type="hidden"
+                   name="csrf"
+                   value="{{ csrf }}">
+
+            <button class="secondary">
+                Sign out
+            </button>
+
+        </form>
+
+    </div>
+
+</header>
+
+<main>
+
+    <div class="page-heading">
+
+        <div>
+
+            <p class="breadcrumb">
+                Freight Hold Assistant / Knowledge Centre
+            </p>
+
+            <h1>Staff AI Assistant</h1>
+
+            <p class="muted">
+                Semantic search and operational guidance
+            </p>
+
+        </div>
+
+        <span class="status status-online">
+            Read-only assistant
+        </span>
+
+    </div>
+
+    <section class="panel chatbot-panel">
+
+        <div class="chat-message assistant-message">
+
+            <div class="chat-author">
+                FHA Knowledge Assistant
+            </div>
+
+            <p>
+                Welcome. Ask me about current company
+                procedures, historical cases or authorized ticket information.
+            </p>
+
+            <p class="muted">
+                Answers are grounded in approved evidence.
+                Operational decisions remain with staff.
+            </p>
+
+        </div>
+
+        {% if result %}
+
+        <div class="chat-message user-message">
+
+            <div class="chat-author">You</div>
+
+            <p>{{ question }}</p>
+
+        </div>
+
+        <div class="chat-message assistant-message">
+
+            <div class="chat-author">
+                FHA Knowledge Assistant
+            </div>
+
+            <div class="chat-answer">{{ result.answer }}</div>
+
+            {% if result.citations %}
+
+            <div class="chat-citations">
+
+                <h3>Supporting evidence</h3>
+
+                {% for item in result.citations %}
+
+                <details class="chat-citation">
+
+                    <summary>{{ item.citation }}</summary>
+                    {% if item.source_type == "current_procedure"
+                        and item.doc_code is defined %}
+
+                        <p>
+                            <a class="source-link"
+                                href="/sources/{{ item.doc_code }}/{{ item.version }}/{{ item.page }}"
+                                target="_blank"
+                                rel="noopener noreferrer">
+                                    Open approved source page
+                                </a>
+                            </p>
+
+{% endif %}
+
+                    
+                    {% if item.source_type == "historical_case"
+                        and item.case_id is defined %}
+
+                        <p>
+                            <a class="source-link"
+                               href="/historical-sources/{{ item.case_id }}/{{ item.page }}/{{ item.section }}"
+                               target="_blank"
+                               rel="noopener noreferrer">
+                                Open approved historical passage
+                            </a>
+                        </p>
+
+                        <p class="muted">
+                            Historical reference only.
+                            Not current company policy.
+                        </p>
+
+                    {% endif %}
+
+                    <p>{{ item.text }}</p>
+
+                    <span class="muted">
+                        {{ item.source_type
+                           | replace("_", " ")
+                           | title }}
+                    </span>
+
+                </details>
+
+                {% endfor %}
+
+            </div>
+
+            {% endif %}
+
+        </div>
+
+        {% endif %}
+
+        <form action="/chatbot"
+              method="post"
+              class="chat-form">
+
+            <input type="hidden"
+                   name="csrf"
+                   value="{{ csrf }}">
+
+            <label for="question">
+                Ask an operational question
+            </label>
+
+            <textarea id="question"
+                      name="question"
+                      maxlength="2000"
+                      rows="3"
+                      placeholder="Ask about procedures, historical cases or tickets..."
+                      required></textarea>
+
+            <div class="chat-actions">
+
+                <span class="muted">
+                    Do not enter personal or sensitive information.
+                </span>
+
+                <button type="submit">
+                    Send question
+                </button>
+
+            </div>
+
+        </form>
+
+    </section>
+
+    <section class="panel">
+
+        <h2>Suggested questions</h2>
+
+        <div class="suggested-questions">
+
+            <form action="/chatbot" method="post">
+
+                <input type="hidden"
+                       name="csrf"
+                       value="{{ csrf }}">
+
+                <button class="secondary"
+                        name="question"
+                        value="What should we do when an import permit is pending?">
+                    Pending import permits
+                </button>
+
+                <button class="secondary"
+                        name="question"
+                        value="How should demurrage and detention be calculated?">
+                    D&amp;D calculation rules
+                </button>
+
+                <button class="secondary"
+                        name="question"
+                        value="How do we handle document discrepancies?">
+                    Document discrepancies
+                </button>
+
+                <button class="secondary"
+                        name="question"
+                        value="What is the status of ticket #7?">
+                    Check ticket status
+                </button>
+
+            </form>
+
+        </div>
+
+    </section>
+
+    <div class="system-footer">
+
+        <span class="status status-online">
+            Local processing
+        </span>
+
+        <span>Role-based access</span>
+
+        <span>Evidence-grounded guidance</span>
+
+    </div>
+
+</main>
+
+</body>
+
+</html>

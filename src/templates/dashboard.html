@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+
+    <title>Freight Hold Assistant | Dashboard</title>
+
+    <link rel="stylesheet" href="/static/style.css">
+
+</head>
+
+<body>
+
+<header>
+
+    <div>
+
+        <div class="brand">FHA / LOGISTICS</div>
+
+        <strong>Freight Hold Assistant</strong>
+
+    </div>
+
+    <div class="account">
+
+        <span>{{ user.username }}</span>
+
+        <span class="role">
+            {{ user.role | capitalize }}
+        </span>
+
+        <form action="/logout" method="post">
+
+            <input type="hidden"
+                   name="csrf"
+                   value="{{ csrf }}">
+
+            <button class="secondary">
+                Sign out
+            </button>
+
+        </form>
+
+    </div>
+
+</header>
+
+<main>
+
+    <div class="page-heading">
+
+        <div>
+
+            <p class="breadcrumb">
+                Freight Hold Assistant / Overview
+            </p>
+
+            <h1>
+                {{ user.role | capitalize }} Dashboard
+            </h1>
+
+            <p class="muted">
+                Selat Bestari Logistics Sdn Bhd
+            </p>
+
+        </div>
+
+        <span class="status status-online">
+            Application online
+        </span>
+
+    </div>
+
+    {% if user.role == "admin" %}
+
+    <section class="panel">
+
+        <h2>Administration</h2>
+
+        <p class="muted">
+            Manage application access and customer
+            verification settings.
+        </p>
+
+        <div class="admin-grid">
+
+            <!-- User management -->
+
+            <div class="feature-card">
+
+                <h3>User management</h3>
+
+                <p class="muted">
+                    Manage staff accounts and access roles.
+                </p>
+
+                <span class="status status-manual_review">
+                    Integration pending
+                </span>
+
+            </div>
+
+            <!-- Customer verification -->
+
+            <div class="feature-card">
+
+                <h3>Customer verification</h3>
+
+                <p class="muted">
+                    Link Telegram accounts to verified
+                    customer records.
+                </p>
+
+                <a href="/admin/customers"
+                   class="button-link">
+                    Manage customers
+                </a>
+
+            </div>
+
+            <!-- Procedure management -->
+
+            <div class="feature-card">
+
+                <h3>Procedure management</h3>
+
+                <p class="muted">
+                    Manage approved procedure versions.
+                </p>
+
+                <span class="status status-manual_review">
+                    Integration pending
+                </span>
+
+            </div>
+
+        </div>
+
+        <div class="notice notice-warning">
+            Administrators cannot approve customer replies
+            or access operational tickets.
+        </div>
+
+    </section>
+
+    {% else %}
+
+    <!-- Operational statistics -->
+    <section class="panel">
+
+        <div class="section-heading">
+    
+            <div>
+    
+                <h2>Staff AI Assistant</h2>
+    
+                <p class="muted">
+                    Search current procedures and authorized
+                    ticket information using semantic retrieval.
+                </p>
+    
+            </div>
+    
+            <a href="/chatbot" class="button-link">
+                Open AI Assistant
+            </a>
+    
+        </div>
+    
+    </section>
+    
+    <div class="stats">
+
+        <div class="panel stat-card">
+
+            <p>Total tickets</p>
+
+            <h2>{{ counts.total }}</h2>
+
+            <span class="muted">
+                Customer inquiries
+            </span>
+
+        </div>
+
+        <div class="panel stat-card">
+
+            <p>Pending review</p>
+
+            <h2 class="warning">{{ counts.pending }}</h2>
+
+            <span class="muted">
+                Awaiting staff approval
+            </span>
+
+        </div>
+
+        <div class="panel stat-card">
+
+            <p>Approved replies</p>
+
+            <h2 class="success">{{ counts.approved }}</h2>
+
+            <span class="muted">
+                Human-reviewed responses
+            </span>
+
+        </div>
+
+        <div class="panel stat-card">
+
+            <p>Manual review</p>
+
+            <h2 class="warning">{{ counts.manual }}</h2>
+
+            <span class="muted">
+                Investigation required
+            </span>
+
+        </div>
+
+        <div class="panel stat-card">
+
+            <p>Delivered replies</p>
+
+            <h2 class="success">{{ counts.sent }}</h2>
+
+            <span class="muted">
+                Successfully sent
+            </span>
+
+        </div>
+
+        <div class="panel stat-card">
+
+            <p>Rejected tickets</p>
+
+            <h2>{{ counts.rejected }}</h2>
+
+            <span class="muted">
+                Closed without approval
+            </span>
+
+        </div>
+
+    </div>
+
+    <!-- Ticket management -->
+
+    <section class="panel">
+
+        <div class="section-heading">
+
+            <div>
+
+                <h2>Recent tickets</h2>
+
+                <p class="muted">
+
+                    {% if user.role == "supervisor" %}
+
+                        All operational tickets
+
+                    {% else %}
+
+                        Tickets assigned to your account
+
+                    {% endif %}
+
+                </p>
+
+            </div>
+
+            <a href="/dashboard" class="button-link">
+                Refresh
+            </a>
+
+        </div>
+
+        <table>
+
+            <thead>
+
+                <tr>
+
+                    <th>Ticket ID</th>
+                    <th>Status</th>
+                    <th>Created (UTC)</th>
+                    <th>Action</th>
+
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                {% for ticket in tickets %}
+
+                <tr>
+
+                    <td>
+
+                        <a href="/tickets/{{ ticket.id }}">
+                            #{{ ticket.id }}
+                        </a>
+
+                    </td>
+
+                    <td>
+
+                        <span class="status status-{{ ticket.status }}">
+
+                            {{ ticket.status
+                               | replace("_", " ")
+                               | title }}
+
+                        </span>
+
+                    </td>
+
+                    <td>{{ ticket.created_at }}</td>
+
+                    <td>
+
+                        <a class="button-link"
+                           href="/tickets/{{ ticket.id }}">
+
+                            View ticket
+
+                        </a>
+
+                    </td>
+
+                </tr>
+
+                {% else %}
+
+                <tr>
+
+                    <td colspan="4" class="empty">
+
+                        <h3>No tickets received yet</h3>
+
+                        <p>
+                            Customer inquiries will appear here
+                            when tickets are created.
+                        </p>
+
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </section>
+
+    {% endif %}
+
+    <!-- System footer -->
+
+    <div class="system-footer">
+
+        <span class="status status-online">
+            Local application
+        </span>
+
+        <span>Role-based access</span>
+
+        <span>Human approval required</span>
+
+    </div>
+
+    <p class="muted footer">
+
+        Freight Hold Assistant v0.2.0 |
+        Selat Bestari Logistics Sdn Bhd
+
+    </p>
+
+</main>
+
+</body>
+
+</html>

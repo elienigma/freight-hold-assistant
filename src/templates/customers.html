@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+
+    <title>FHA | Customer Verification</title>
+
+    <link rel="stylesheet"
+          href="/static/style.css">
+
+</head>
+
+<body>
+
+<header>
+
+    <div>
+        <div class="brand">FHA / LOGISTICS</div>
+        <strong>Customer Verification</strong>
+    </div>
+
+    <div class="account">
+
+        <span>{{ user.username }}</span>
+
+        <span class="role">Administrator</span>
+
+        <a href="/dashboard">Dashboard</a>
+
+        <form method="post" action="/logout">
+
+            <input type="hidden"
+                   name="csrf" value="{{ csrf }}">
+
+            <button class="secondary">
+                Sign out
+            </button>
+
+        </form>
+
+    </div>
+
+</header>
+
+<main>
+
+    <div class="breadcrumb">
+        <a href="/dashboard">Dashboard</a>
+        / Customer Verification
+    </div>
+
+    <div class="page-heading">
+
+        <div>
+            <h1>Customer Verification</h1>
+
+            <p class="muted">
+                Manage authorized Telegram customer accounts.
+            </p>
+        </div>
+
+        <span class="status status-online">
+            Access control active
+        </span>
+
+    </div>
+
+    <section class="panel">
+
+        <h2>Register customer account</h2>
+
+        <div class="notice notice-warning">
+            Verify the customer's identity through an
+            approved independent channel before linking
+            their Telegram account.
+        </div>
+
+        <form method="post"
+              action="/admin/customers/link">
+
+            <input type="hidden"
+                   name="csrf" value="{{ csrf }}">
+
+            <div class="metadata">
+
+                <div>
+
+                    <label for="chat_id">
+                        Telegram Chat ID
+                    </label>
+
+                    <input type="text"
+                           id="chat_id"
+                           name="chat_id"
+                           inputmode="numeric"
+                           pattern="[0-9]+"
+                           placeholder="700100000"
+                           required>
+
+                </div>
+
+                <div>
+
+                    <label for="customer_ref">
+                        Customer Reference
+                    </label>
+
+                    <input type="text"
+                           id="customer_ref"
+                           name="customer_ref"
+                           maxlength="200"
+                           placeholder="Verified customer name"
+                           required>
+
+                </div>
+
+            </div>
+
+            <label class="verification-check">
+
+                <input type="checkbox"
+                       name="confirmed"
+                       value="yes"
+                       required>
+
+                I confirm that the customer's identity
+                and account ownership have been verified.
+
+            </label>
+
+            <button type="submit">
+                Register customer
+            </button>
+
+        </form>
+
+    </section>
+
+    <section class="panel">
+
+        <div class="section-heading">
+
+            <h2>Registered customer accounts</h2>
+
+            <span class="role">
+                {{ links | length }} records
+            </span>
+
+        </div>
+
+        <table>
+
+            <thead>
+
+                <tr>
+                    <th>Chat ID</th>
+                    <th>Customer reference</th>
+                    <th>Status</th>
+                    <th>Registered (UTC)</th>
+                    <th>Action</th>
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                {% for link in links %}
+
+                <tr>
+
+                    <td>{{ link.chat_id }}</td>
+
+                    <td>{{ link.customer_ref }}</td>
+
+                    <td>
+
+                        {% if link.active %}
+
+                        <span class="status status-approved">
+                            Active
+                        </span>
+
+                        {% else %}
+
+                        <span class="status status-rejected">
+                            Revoked
+                        </span>
+
+                        {% endif %}
+
+                    </td>
+
+                    <td>{{ link.created_at }}</td>
+
+                    <td>
+
+                        {% if link.active %}
+
+                        <form method="post"
+                              action="/admin/customers/revoke">
+
+                            <input type="hidden"
+                                   name="csrf"
+                                   value="{{ csrf }}">
+
+                            <input type="hidden"
+                                   name="chat_id"
+                                   value="{{ link.chat_id }}">
+
+                            <button class="danger">
+                                Revoke
+                            </button>
+
+                        </form>
+
+                        {% else %}
+
+                        <span class="muted">
+                            Inactive
+                        </span>
+
+                        {% endif %}
+
+                    </td>
+
+                </tr>
+
+                {% else %}
+
+                <tr>
+
+                    <td colspan="5" class="empty">
+                        No customer accounts registered.
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </section>
+
+    <a href="/dashboard">
+        &larr; Return to dashboard
+    </a>
+
+    <p class="footer muted">
+        Customer privacy | Role-based access |
+        Human verification required
+    </p>
+
+</main>
+
+</body>
+</html>

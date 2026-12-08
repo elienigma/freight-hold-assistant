@@ -1,0 +1,55 @@
+# Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Confidential company data
+exports/
+company_files/
+Capstone2_student/
+data/
+logs/
+*.eml
+*.pdf
+*.xlsx
+*.csv
+*.tar
+
+# Local databases and search indexes
+*.db
+*.sqlite
+*.sqlite3
+*.faiss
+*.pkl
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+.coverage
+
+# Development
+.vscode/
+.idea/
+node_modules/
+.DS_Store
+Thumbs.db
+
+# Additional publication safeguards
+*.zip
+*.7z
+*.rar
+*.gz
+*.log
+*.bak
+*.backup
+*.jsonl
+*.env
+*.pfx
+*.p12
+*.crt
+*.ocr

@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+
+    <title>Freight Hold Assistant | Login</title>
+
+    <link rel="stylesheet"
+          href="/static/style.css?v=2">
+</head>
+
+<body class="login-body">
+
+    <main class="login-card">
+
+        <div class="brand">
+            FHA / LOGISTICS
+        </div>
+
+        <h1>Freight Hold Assistant</h1>
+
+        <p class="muted">
+            Selat Bestari Logistics Sdn Bhd
+        </p>
+
+        <hr>
+
+        <h2>Staff sign in</h2>
+
+        {% if error %}
+        <div class="error" role="alert">
+            {{ error }}
+        </div>
+        {% endif %}
+
+        <form method="post" action="/login">
+
+            <input type="hidden"
+                   name="csrf"
+                   value="{{ csrf }}">
+
+            <label for="username">
+                Username
+            </label>
+
+            <input type="text"
+                   id="username"
+                   name="username"
+                   placeholder="Enter username"
+                   autocomplete="username"
+                   required>
+
+            <label for="password">
+                Password
+            </label>
+
+            <input type="password"
+                   id="password"
+                   name="password"
+                   placeholder="Enter password"
+                   autocomplete="current-password"
+                   required>
+
+            <button type="submit">
+                Sign in
+            </button>
+
+        </form>
+
+        <p class="muted footer">
+            Authorized staff only.
+            Human-reviewed AI assistance.
+        </p>
+
+    </main>
+
+</body>
+
+</html>
